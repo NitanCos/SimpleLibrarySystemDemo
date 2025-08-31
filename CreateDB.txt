@@ -1,0 +1,44 @@
+-- 清除現有資料庫結構
+IF EXISTS (SELECT * FROM sys.databases WHERE name = 'LibraryDB')
+BEGIN
+    USE LibraryDB;
+    IF OBJECT_ID('BorrowRecord') IS NOT NULL DROP TABLE BorrowRecord;
+    IF OBJECT_ID('Book') IS NOT NULL DROP TABLE Book;
+    IF OBJECT_ID('LibraryUser') IS NOT NULL DROP TABLE LibraryUser;
+    USE master;
+    DROP DATABASE LibraryDB;
+END
+GO
+
+-- 重新建立資料庫
+CREATE DATABASE LibraryDB;
+GO
+
+USE LibraryDB;
+GO
+
+-- LibraryUser 表格：UserID 改為 VARCHAR(50)
+CREATE TABLE LibraryUser (
+    UserID VARCHAR(50) NOT NULL PRIMARY KEY,
+    UserName NVARCHAR(50) NOT NULL,
+    Email NVARCHAR(100) NULL CHECK (Email LIKE '%_@_%._%')
+);
+GO
+
+CREATE TABLE Book (
+    ISBN VARCHAR(20) NOT NULL PRIMARY KEY CLUSTERED,
+    BookName NVARCHAR(100) NOT NULL,
+    BookValue INT NOT NULL DEFAULT 1 CHECK (BookValue >= 0)
+);
+GO
+
+CREATE TABLE BorrowRecord (
+    BorrowID VARCHAR(50) NOT NULL PRIMARY KEY CLUSTERED,
+    BookISBN VARCHAR(20) NOT NULL FOREIGN KEY REFERENCES Book(ISBN) ON DELETE CASCADE,
+    BorrowBookName NVARCHAR(100) NOT NULL,
+    UserID VARCHAR(50) NOT NULL FOREIGN KEY REFERENCES LibraryUser(UserID),
+    BorrowDate DATETIME NOT NULL DEFAULT GETDATE(),
+    DueDate DATETIME NOT NULL,
+    ReturnDate DATETIME NULL
+);
+GO
